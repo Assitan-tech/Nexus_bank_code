@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Bank | Tableau de Bord</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            background-color: #f8fafc; 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a;
+        }
+        /* Navbar épurée style Wave */
+        .navbar-custom {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+        .brand-title {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #1e40af; /* Bleu Institutionnel */
+        }
+        /* Cartes au design minimaliste */
+        .card-premium {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+        }
+        /* Solde Card style "Apple/Wave" */
+        .balance-card {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px -5px rgba(30, 64, 175, 0.25);
+        }
+        .balance-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+        .balance-amount {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 8px 0;
+        }
+        .account-number {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        /* Formulaires modernes */
+        .form-control-custom {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+        }
+        .form-control-custom:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+        /* Bouton sombre très classe */
+        .btn-custom {
+            background-color: #111827;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-custom:hover {
+            background-color: #1f2937;
+        }
+        /* Historique des transactions fluide */
+        .transaction-item {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+        .bg-receive { background-color: #ecfdf5; color: #059669; }
+        .bg-send { background-color: #fef2f2; color: #dc2626; }
+    </style>
+</head>
+<body> <nav class="navbar navbar-custom sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <h4 class="brand-title m-0"><i class="fa-solid fa-layer-group me-2"></i>NEXUS BANK</h4>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted fw-medium" style="font-size: 0.95rem;">Bonjour, <strong class="text-dark" id="u-nom">...</strong></span>
+                <button class="btn btn-sm btn-light border text-danger fw-semibold px-3 py-2" onclick="logout()">
+                    <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Quitter
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="balance-card mb-4">
+                    <div class="balance-label">Solde disponible</div>
+                    <div class="balance-amount" id="u-solde">0 FCFA</div>
+                    <div class="account-number" id="u-num">NX-XXXXXX</div>
+                </div>
+
+                <div class="card-premium p-4">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-paper-plane text-primary me-2"></i>Nouveau transfert</h6>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Compte destinataire</label>
+                        <input type="text" id="dest" class="form-control form-control-custom" placeholder="">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Montant (FCFA)</label>
+                        <input type="number" id="amt" class="form-control form-control-custom" placeholder="0">
+                    </div>
+                    <button class="btn-custom w-100" onclick="sendMoney()">Envoyer les fonds</button>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card-premium p-4">
+                    <h6 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-muted me-2"></i>Activités récentes</h6>
+                    <div id="transaction-list">
+                        <div class="text-center py-4 text-muted">
+                            <i class="fa-solid fa-inbox fa-2x mb-2 opacity-30"></i>
+                            <p class="small m-0">Aucune transaction enregistrée.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('token')) {
+            window.location.href = "/";
+        }
+
+        document.getElementById('u-nom').innerText = localStorage.getItem('nom');
+        document.getElementById('u-solde').innerText = parseFloat(localStorage.getItem('solde')).toLocaleString() + " FCFA";
+        document.getElementById('u-num').innerText = localStorage.getItem('num');
+
+        chargerHistorique();
+
+        async function chargerHistorique() {
+            const res = await fetch('/api/transactions', {
+                method: 'GET',
+                headers: { 'x-access-token': localStorage.getItem('token') }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const list = document.getElementById('transaction-list');
+                if(data.length === 0) return;
+                
+                list.innerHTML = ""; 
+                data.forEach(t => {
+                    const isEnvoi = t.type === "Envoi";
+                    const itemClass = isEnvoi ? "bg-send" : "bg-receive";
+                    const icon = isEnvoi ? "fa-arrow-up-right" : "fa-arrow-down-left";
+                    const color = isEnvoi ? "text-danger" : "text-success";
+                    const sign = isEnvoi ? "-" : "+";
+                    
+                    list.innerHTML += `
+                        <div class="transaction-item">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle ${itemClass}">
+                                    <i class="fa-solid ${icon}"></i>
+                                </div>
+                                <div>
+                                    <span class="fw-semibold small">${isEnvoi ? "Transfert envoyé" : "Argent reçu"}</span><br>
+                                    <small class="text-muted" style="font-size: 0.75rem;">${t.date}</small>
+                                </div>
+                            </div>
+                            <span class="fw-bold ${color}" style="font-size: 0.95rem;">${sign} ${t.montant.toLocaleString()} FCFA</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        async function sendMoney() {
+            const destInput = document.getElementById('dest').value;
+            const amtInput = document.getElementById('amt').value;
+            const btn = document.querySelector('.btn-custom');
+
+            if(!destInput || !amtInput) return alert("Veuillez remplir tous les champs");
+
+            btn.disabled = true;
+            btn.innerText = "Traitement sécurisé...";
+
+            const res = await fetch('/api/transfert', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': localStorage.getItem('token')
+                },
+                body: JSON.stringify({ dest_num: destInput, amount: amtInput })
+            });
+            
+            const data = await res.json();
+            
+            if(res.ok) {
+                alert("Transfert Réussi !");
+                localStorage.setItem('solde', data.new_solde);
+                window.location.reload();
+            } else {
+                alert(data.message);
+                btn.disabled = false;
+                btn.innerText = "Envoyer les fonds";
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "/";
+        }
+    </script>
+</body>
+</html>

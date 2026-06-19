@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Bank | Authentification</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            padding: 20px;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        .card-auth {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+        }
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #3b82f6;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .auth-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .auth-subtitle {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-label-custom {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        .form-control-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .form-control-custom:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            color: #ffffff;
+            outline: none;
+        }
+        .form-control-custom::placeholder {
+            color: #64748b;
+        }
+        .btn-auth {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-weight: 600;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+        }
+        .btn-auth:hover {
+            background-color: #f1f5f9;
+            transform: translateY(-1px);
+        }
+        .btn-auth:disabled {
+            background-color: #64748b;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="card-auth">
+            <div class="brand-logo">
+                <i class="fa-solid fa-layer-group me-2"></i>NEXUS BANK
+            </div>
+            <h5 class="auth-title">Ravis de vous revoir</h5>
+            <p class="auth-subtitle">Connectez-vous à votre espace sécurisé</p>
+            
+            <div class="mb-3">
+                <label class="form-label form-label-custom">Adresse Email</label>
+                <input type="email" id="email" class="form-control form-control-custom" placeholder="nom@exemple.com">
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label form-label-custom">Mot de passe</label>
+                <input type="password" id="password" class="form-control form-control-custom" placeholder="••••••••">
+            </div>
+            
+            <button class="btn-auth" id="btn-submit" onclick="login()">Se connecter</button>
+
+            <div class="text-center mt-4">
+                <a href="/register" style="color: #3b82f6; text-decoration: none; font-size: 0.9rem; font-weight: 500;">
+                    Pas encore de compte ? <span style="text-decoration: underline;">S'inscrire</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (localStorage.getItem('token')) {
+            window.location.href = "/dashboard";
+        }
+
+        async function login() {
+            const emailInput = document.getElementById('email').value;
+            const passwordInput = document.getElementById('password').value;
+            const btn = document.getElementById('btn-submit');
+
+            if (!emailInput || !passwordInput) {
+                return alert("Veuillez remplir tous les champs.");
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Connexion en cours...";
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: emailInput, password: passwordInput })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('nom', data.nom);
+                    localStorage.setItem('solde', data.solde);
+                    localStorage.setItem('num', data.num_compte);
+                    
+                    window.location.href = "/dashboard";
+                } else {
+                    alert(data.message || "Identifiants incorrects");
+                    btn.disabled = false;
+                    btn.innerText = "Se connecter";
+                }
+            } catch (err) {
+                alert("Erreur de connexion au serveur.");
+                btn.disabled = false;
+                btn.innerText = "Se connecter";
+            }
+        }
+    </script>
+</body>
+</html>
